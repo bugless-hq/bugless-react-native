@@ -30,7 +30,7 @@ const modes = [
 ] as const;
 
 export default function App({
-  appName = 'ZeroBugs Demo', initialTrigger = FeedbackTrigger.Manual, screenshot,
+  appName = 'Bugless Demo', initialTrigger = FeedbackTrigger.Manual, screenshot,
 }: ExampleProps) {
   const [visible, setVisible] = useState(false);
   const [trigger, setTrigger] = useState(initialTrigger);

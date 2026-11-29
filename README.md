@@ -1,6 +1,6 @@
-# ZeroBugs for React Native
+# Bugless for React Native
 
-Submit feedback on bare React Native for iOS and Android using the ZeroBugs report sheet or a host-designed form. The transport uses React Native's native networking. The sheet uses react-native-safe-area-context to respect device insets.
+Submit feedback on bare React Native for iOS and Android using the Bugless report sheet or a host-designed form. The transport uses React Native's native networking. The sheet uses react-native-safe-area-context to respect device insets.
 
 ## Install
 
@@ -30,7 +30,7 @@ npm pack
 
 ## Send feedback
 
-Create a client with the project's **SDK token** from the ZeroBugs dashboard. Call `submitReport` from the user's Send action and keep their form open if it fails.
+Create a client with the project's **SDK token** from the Bugless dashboard. Call `submitReport` from the user's Send action and keep their form open if it fails.
 
 ```ts
 import {createZeroBugsClient, ReportSubmissionError} from '@zerobugs/react-native';
@@ -54,7 +54,7 @@ async function onSendFeedback(description: string, email?: string) {
 }
 ```
 
-Only the description is required. Leave email blank to send anonymously. The SDK includes the current OS platform, and the host can supply `appVersion` and string-valued `userAttributes`. Provide the same project SDK token in both apps to send to a single ZeroBugs project.
+Only the description is required. Leave email blank to send anonymously. The SDK includes the current OS platform, and the host can supply `appVersion` and string-valued `userAttributes`. Provide the same project SDK token in both apps to send to a single Bugless project.
 
 You can include files already selected and approved by the user. Use a readable `file:///` URI on either platform or a readable `content://` URI on Android. Include the actual `sizeBytes` from the picker or filesystem, and keep the file unchanged until submission completes. Use a file extension that matches the MIME type because iOS may infer its type from the file URL. Pass PNG, JPEG, HEIC, or HEIF in `screenshots`, and text or JSON in `attachments`. The SDK checks the file count, reported per-file size, and estimated multipart size before native networking reads the files. Remove sensitive information from files and custom attributes before passing them to the SDK. Host apps own file selection, permission handling, and any diagnostic collection.
 
@@ -101,10 +101,10 @@ To preview a host screenshot, capture or select a local image before setting
 MIME type, and byte length. The initial report also supports prefilled email
 and description, app metadata, and approved text or JSON attachments. Files and
 draft fields remain available after a failed send. The host owns screen capture
-and any picker, upload consent, and permissions. The React Native SDK opens
-from a host action and has no shake setting.
+and any picker, upload consent, and permissions. See the trigger options
+below to enable automatic opening.
 
-The sheet uses the ZeroBugs iOS 0.3.2 translations, the device locale by default,
+The sheet uses the iOS SDK 0.3.2 translations, the device locale by default,
 and the current system appearance. Set `locale` or `accentColor` to align with
 your app. `onSubmitted` provides the report receipt when the success sheet is
 shown. `onDismiss` closes the flow after Close or Understood.

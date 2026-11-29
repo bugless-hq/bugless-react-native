@@ -1,7 +1,7 @@
 {
   "name": "@zerobugs/react-native",
   "version": "0.1.0",
-  "description": "Submit user feedback to ZeroBugs from iOS and Android React Native apps",
+  "description": "Submit user feedback to Bugless from iOS and Android React Native apps",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [

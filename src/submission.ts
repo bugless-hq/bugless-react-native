@@ -7,7 +7,7 @@ const maxFieldBytes = 5 * 1024 * 1024;
 const maxReportBytes = 20 * 1024 * 1024;
 const multipartFramingReserve = 64 * 1024;
 
-/** A report category recognized by ZeroBugs. Defaults to a bug. */
+/** A report category recognized by Bugless. Defaults to a bug. */
 export type FeedbackType = 'bug' | 'suggestion' | 'question';
 
 /** A file the host app has permission to read and has selected for this submission. */
@@ -40,7 +40,7 @@ export interface FeedbackReport {
   attachments?: readonly FeedbackFile<'text/plain' | 'application/json'>[];
 }
 
-/** Receipt returned after ZeroBugs accepts feedback. */
+/** Receipt returned after Bugless accepts feedback. */
 export interface FeedbackReceipt {
   /** The report ID as a string, preserving its full precision. */
   reportId: string;
@@ -66,14 +66,14 @@ export type ReportSubmissionErrorCode =
 
 const serverMessages = {
   invalid_request: 'Review the feedback fields and try again.',
-  project_key_invalid: 'Ask the app team to check the ZeroBugs SDK token.',
+  project_key_invalid: 'Ask the app team to check the Bugless SDK token.',
   tenant_suspended: 'Feedback is unavailable. Contact the app team.',
   payload_too_large: 'The feedback is too large. Reduce the number or size of files and try again.',
   unsupported_file_type: 'Remove the unsupported file or convert it to a supported format.',
   rate_limited: 'Too many feedback attempts. Wait before trying again.',
   report_quota_exceeded: 'The project has reached its report limit. Contact the app team.',
   storage_quota_exceeded: 'The project has reached its storage limit. Contact the app team.',
-  internal_error: 'ZeroBugs could not process the feedback. Try again later.',
+  internal_error: 'Bugless could not process the feedback. Try again later.',
 } as const;
 
 /** Sanitized submission failure. Its message is suitable for a feedback form. */
@@ -92,7 +92,7 @@ export class ReportSubmissionError extends Error {
   }
 }
 
-/** A feedback client configured for a single ZeroBugs project. */
+/** A feedback client configured for a single Bugless project. */
 export interface ZeroBugsClient {
   /** Sends feedback once and returns its receipt. Rejects with a ReportSubmissionError on failure. */
   submitReport(report: FeedbackReport): Promise<FeedbackReceipt>;
@@ -102,7 +102,7 @@ export interface ZeroBugsClient {
 export function createZeroBugsClient(sdkToken: string): ZeroBugsClient {
   const token = typeof sdkToken === 'string' ? sdkToken.trim() : '';
   if (!/^[\x21-\x7e]+$/.test(token)) {
-    throw new ReportSubmissionError('invalid_configuration', 'A valid ZeroBugs SDK token is required.');
+    throw new ReportSubmissionError('invalid_configuration', 'A valid Bugless SDK token is required.');
   }
 
   return {
@@ -138,7 +138,7 @@ export function createZeroBugsClient(sdkToken: string): ZeroBugsClient {
         if (typeof reportId !== 'string' || !/^[1-9]\d*$/.test(reportId)) {
           throw new ReportSubmissionError(
             'invalid_response',
-            'ZeroBugs returned an unexpected reply. The feedback may have been received.',
+            'Bugless returned an unexpected reply. The feedback may have been received.',
             response.status,
           );
         }
@@ -268,7 +268,7 @@ function serverError(status: number, code: unknown): ReportSubmissionError {
     default:
       return status >= 500
         ? new ReportSubmissionError('internal_error', serverMessages.internal_error, status)
-        : new ReportSubmissionError('request_rejected', 'ZeroBugs rejected the feedback. Contact the app team.', status);
+        : new ReportSubmissionError('request_rejected', 'Bugless rejected the feedback. Contact the app team.', status);
   }
 }
 

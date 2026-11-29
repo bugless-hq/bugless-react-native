@@ -28,7 +28,7 @@ import {ReportSubmissionError} from './submission';
 import type {FeedbackReceipt, FeedbackReport, FeedbackType, ZeroBugsClient} from './submission';
 import {isLocalFeedbackFileURI, isValidReportEmail, maxDescriptionLength, maxEmailLength, maxFileBytes} from './validation';
 
-/** Inputs for the ZeroBugs feedback selector, form, and completion sheet. */
+/** Inputs for the Bugless feedback selector, form, and completion sheet. */
 export interface ZeroBugsReportSheetProps {
   /** Controls presentation. Set to false when onDismiss fires. */
   visible: boolean;
@@ -52,7 +52,7 @@ export interface ZeroBugsReportSheetProps {
   onTriggerOpen?: () => void;
 }
 
-/** Presents the ZeroBugs report flow within the host app. */
+/** Presents the Bugless report flow within the host app. */
 export function ZeroBugsReportSheet({
   visible, trigger = FeedbackTrigger.Manual, onTriggerOpen, ...props
 }: ZeroBugsReportSheetProps) {

@@ -5,7 +5,7 @@ package = JSON.parse(File.read(File.join(__dir__, 'package.json')))
 Pod::Spec.new do |spec|
   spec.name = 'ZeroBugsReactNative'
   spec.version = package['version']
-  spec.summary = 'Native trigger and preference adapter for ZeroBugs React Native'
+  spec.summary = 'Native trigger and preference adapter for Bugless React Native'
   spec.homepage = 'https://github.com/bugless-hq/0bugs-react-native'
   spec.author = 'ZeroBugs'
   spec.license = { :type => 'MIT', :file => 'LICENSE' }
