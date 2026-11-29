@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/bugless-lockup-white.svg">
+    <img src=".github/assets/bugless-lockup-black.svg" alt="Bugless" width="240">
+  </picture>
+</p>
+
 # Bugless for React Native
 
 Submit feedback on bare React Native for iOS and Android using the Bugless report sheet or a host-designed form. The transport uses React Native's native networking. The sheet uses react-native-safe-area-context to respect device insets.
