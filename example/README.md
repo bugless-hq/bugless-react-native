@@ -13,11 +13,11 @@ npm ci
 npm pack --pack-destination "$FIXTURE_DIR"
 
 cd "$FIXTURE_DIR"
-npx --yes @react-native-community/cli@20.0.2 init ZeroBugsFeedbackExample \
+npx --yes @react-native-community/cli@20.0.2 init BuglessFeedbackExample \
   --version 0.83.1 --skip-install --skip-git-init
-cd ZeroBugsFeedbackExample
+cd BuglessFeedbackExample
 cp "$SDK_DIR/example/App.tsx" App.tsx
-npm install ../zerobugs-react-native-0.1.0.tgz
+npm install ../bugless-react-native-0.2.0.tgz
 ```
 
 In a second terminal, start the mock from `sdks/react-native`:
@@ -47,7 +47,7 @@ description beginning with `Simulate rejection`, or restart the mock, to
 repeat a first-attempt failure. All fixture requests stay on loopback.
 
 For an automated iOS check, open the generated workspace in Xcode. Add an iOS
-UI Testing Bundle targeting `ZeroBugsFeedbackExample` and add
+UI Testing Bundle targeting `BuglessFeedbackExample` and add
 `ios/FeedbackUITests.swift` from this fixture. Start a fresh mock before
 running the tests. The tests cover acknowledgment and dismissal, a failed
 submission, draft and email retention, and retry.

@@ -1,5 +1,5 @@
-import {createZeroBugsClient, FeedbackTrigger, ZeroBugsReportSheet} from '@zerobugs/react-native';
-import type {FeedbackReport} from '@zerobugs/react-native';
+import {createBuglessClient, FeedbackTrigger, BuglessReportSheet} from '@bugless/react-native';
+import type {FeedbackReport} from '@bugless/react-native';
 import {useState} from 'react';
 import {Platform, Pressable, StyleSheet, Text, useColorScheme, View} from 'react-native';
 
@@ -15,7 +15,7 @@ globalThis.fetch = (input, init) => {
   return nativeFetch(`http://${mockHost}:43861/api/reports`, init);
 };
 
-const feedback = createZeroBugsClient('synthetic-fixture-token');
+const feedback = createBuglessClient('synthetic-fixture-token');
 
 interface ExampleProps {
   appName?: string;
@@ -57,7 +57,7 @@ export default function App({
           </Pressable>
         ))}
       </View>
-      <ZeroBugsReportSheet
+      <BuglessReportSheet
         appName={appName}
         client={feedback}
         initialReport={{appVersion: '1.0.0', screenshots: screenshot ? [screenshot] : undefined}}

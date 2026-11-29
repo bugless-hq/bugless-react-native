@@ -17,7 +17,8 @@ const nativeTriggers = {
   stop: subscription => nativeSessions.delete(subscription),
 };
 class TriggerEmitter {
-  addListener(_name, callback) {
+  addListener(name, callback) {
+    assert.equal(name, 'BuglessTrigger');
     eventCallbacks.add(callback);
     return {remove: () => eventCallbacks.delete(callback)};
   }
@@ -41,7 +42,7 @@ mock.module('react-native', {exports: {
   },
   AppState: appState,
   NativeEventEmitter: TriggerEmitter,
-  NativeModules: {ZeroBugsTriggers: nativeTriggers},
+  NativeModules: {BuglessTriggers: nativeTriggers},
   Alert: {alert: (...args) => alerts.push(args)},
   Keyboard: {dismiss() {}},
   LayoutAnimation: {configureNext() {}, Presets: {easeInEaseOut: {}}},
@@ -55,7 +56,7 @@ mock.module('react-native-safe-area-context', {exports: {
   SafeAreaProvider: 'SafeAreaProvider',
   useSafeAreaInsets: () => ({top: 62, right: 0, bottom: 34, left: 0}),
 }});
-const {createZeroBugsClient, FeedbackTrigger, ZeroBugsReportSheet} = require('../dist');
+const {createBuglessClient, FeedbackTrigger, BuglessReportSheet} = require('../dist');
 
 test('switching projects dismisses the presentation and invalidates its stale Send action', async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -71,7 +72,7 @@ test('switching projects dismisses the presentation and invalidates its stale Se
   ]};
   let fixture;
   await act(async () => {
-    fixture = create(createElement(ZeroBugsReportSheet, {...common, client: clientA, visible: true, initialReport: oldDraft}));
+    fixture = create(createElement(BuglessReportSheet, {...common, client: clientA, visible: true, initialReport: oldDraft}));
   });
   await act(async () => fixture.root.findByProps({testID: 'report-type-bug'}).props.onPress());
   const previews = fixture.root.findAllByType('Image');
@@ -79,15 +80,15 @@ test('switching projects dismisses the presentation and invalidates its stale Se
   const staleSend = fixture.root.findByProps({testID: 'report-send'}).props.onPress;
 
   await act(async () => {
-    fixture.update(createElement(ZeroBugsReportSheet, {...common, client: clientB, visible: true, initialReport: oldDraft}));
+    fixture.update(createElement(BuglessReportSheet, {...common, client: clientB, visible: true, initialReport: oldDraft}));
   });
   await act(async () => staleSend());
   assert.equal(dismissals, 1);
   assert.equal(fixture.root.findAllByProps({testID: 'report-send'}).length, 0);
   assert.deepEqual(deliveries, []);
 
-  await act(async () => fixture.update(createElement(ZeroBugsReportSheet, {...common, client: clientB, visible: false})));
-  await act(async () => fixture.update(createElement(ZeroBugsReportSheet, {
+  await act(async () => fixture.update(createElement(BuglessReportSheet, {...common, client: clientB, visible: false})));
+  await act(async () => fixture.update(createElement(BuglessReportSheet, {
     ...common, client: clientB, visible: true, initialReport: {description: 'Project B feedback'},
   })));
   await act(async () => fixture.root.findByProps({testID: 'report-type-suggestion'}).props.onPress());
@@ -156,9 +157,9 @@ test('retries a retained draft and screenshot after a loopback 403 and dismisses
   const description = 'Synthetic issue';
   const email = 'feedback@example.test';
   await act(async () => {
-    fixture = create(createElement(ZeroBugsReportSheet, {
+    fixture = create(createElement(BuglessReportSheet, {
       appName: 'Fixture',
-      client: createZeroBugsClient('synthetic-loopback-token'),
+      client: createBuglessClient('synthetic-loopback-token'),
       initialReport: {
         screenshots: [{uri: 'file:///synthetic.png', name: 'synthetic.png', type: 'image/png', sizeBytes: image.length}],
       },
@@ -195,7 +196,7 @@ test('retries a retained draft and screenshot after a loopback 403 and dismisses
 test('automatic modes isolate preferences and ignore disabled, stale, inactive, and duplicate events', async context => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   triggerPreferences.clear();
-  const client = createZeroBugsClient('synthetic-trigger-fixture');
+  const client = createBuglessClient('synthetic-trigger-fixture');
   let time = 10_000;
   let opens = 0;
   let show;
@@ -209,7 +210,7 @@ test('automatic modes isolate preferences and ignore disabled, stale, inactive, 
   function Host({mode}) {
     const [visible, setVisible] = useState(false);
     show = setVisible;
-    return createElement(ZeroBugsReportSheet, {
+    return createElement(BuglessReportSheet, {
       appName: 'Fixture', client, locale: 'en', trigger: mode, visible,
       onDismiss: () => setVisible(false),
       onTriggerOpen: () => {
@@ -288,11 +289,11 @@ test('two automatic presenters share one presentation slot', async context => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   triggerPreferences.clear();
   context.after(() => delete globalThis.IS_REACT_ACT_ENVIRONMENT);
-  const client = createZeroBugsClient('synthetic-shared-trigger');
+  const client = createBuglessClient('synthetic-shared-trigger');
   const opened = [];
   function Presenter({appName}) {
     const [visible, setVisible] = useState(false);
-    return createElement(ZeroBugsReportSheet, {
+    return createElement(BuglessReportSheet, {
       appName, client, visible, trigger: FeedbackTrigger.Shake,
       onDismiss: () => setVisible(false),
       onTriggerOpen: () => {

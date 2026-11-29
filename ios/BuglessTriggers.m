@@ -5,14 +5,14 @@
 #import <TargetConditionals.h>
 #import <UIKit/UIKit.h>
 
-static NSString *const TriggerEvent = @"ZeroBugsTrigger";
+static NSString *const TriggerEvent = @"BuglessTrigger";
 static NSString *const ShakeMode = @"shake";
 static NSString *const ScreenshotMode = @"screenshot";
 #if TARGET_OS_SIMULATOR
 static NSString *const SimulatedShake = @"ZeroBugsSimulatorShake";
 #endif
 
-@interface ZeroBugsTriggers : RCTEventEmitter <RCTBridgeModule>
+@interface BuglessTriggers : RCTEventEmitter <RCTBridgeModule>
 @property(nonatomic, strong) CMMotionManager *motion;
 @property(nonatomic, strong) NSMutableDictionary<NSString *, NSString *> *subscriptions;
 @property(nonatomic) BOOL aboveThreshold;
@@ -24,9 +24,9 @@ static NSString *const SimulatedShake = @"ZeroBugsSimulatorShake";
 @property(nonatomic) NSUInteger motionGeneration;
 @end
 
-@implementation ZeroBugsTriggers
+@implementation BuglessTriggers
 
-RCT_EXPORT_MODULE(ZeroBugsTriggers)
+RCT_EXPORT_MODULE(BuglessTriggers)
 
 + (BOOL)requiresMainQueueSetup
 {
@@ -84,6 +84,7 @@ RCT_EXPORT_MODULE(ZeroBugsTriggers)
 
 - (NSString *)preferenceKey:(NSString *)mode
 {
+  // Keep the v0.1.0 key so upgrades retain the user’s preference.
   return [@"ZeroBugs.reportTrigger." stringByAppendingString:mode];
 }
 
@@ -194,10 +195,10 @@ RCT_EXPORT_METHOD(stop:(NSString *)subscription)
   }
   if (!self.motion.accelerometerAvailable || self.motion.accelerometerActive) return;
   const NSUInteger generation = ++self.motionGeneration;
-  __weak ZeroBugsTriggers *weakSelf = self;
+  __weak BuglessTriggers *weakSelf = self;
   [self.motion startAccelerometerUpdatesToQueue:NSOperationQueue.mainQueue
       withHandler:^(CMAccelerometerData *data, NSError *error) {
-    ZeroBugsTriggers *current = weakSelf;
+    BuglessTriggers *current = weakSelf;
     if (data && !error && current.motionGeneration == generation) {
       [current detectorSample:data.acceleration timestamp:data.timestamp];
     }

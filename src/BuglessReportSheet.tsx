@@ -25,15 +25,15 @@ import {SafeAreaProvider, useSafeAreaInsets} from 'react-native-safe-area-contex
 import {reportCopy} from './report-copy';
 import {FeedbackTrigger, useReportTrigger} from './report-triggers';
 import {ReportSubmissionError} from './submission';
-import type {FeedbackReceipt, FeedbackReport, FeedbackType, ZeroBugsClient} from './submission';
+import type {FeedbackReceipt, FeedbackReport, FeedbackType, BuglessClient} from './submission';
 import {isLocalFeedbackFileURI, isValidReportEmail, maxDescriptionLength, maxEmailLength, maxFileBytes} from './validation';
 
 /** Inputs for the Bugless feedback selector, form, and completion sheet. */
-export interface ZeroBugsReportSheetProps {
+export interface BuglessReportSheetProps {
   /** Controls presentation. Set to false when onDismiss fires. */
   visible: boolean;
   /** A client configured with this project's SDK token. Keep the instance stable while the sheet is open. */
-  client: ZeroBugsClient;
+  client: BuglessClient;
   /** Display name used in the selector heading. */
   appName: string;
   /** Called when the user closes the sheet or acknowledges success. */
@@ -53,9 +53,9 @@ export interface ZeroBugsReportSheetProps {
 }
 
 /** Presents the Bugless report flow within the host app. */
-export function ZeroBugsReportSheet({
+export function BuglessReportSheet({
   visible, trigger = FeedbackTrigger.Manual, onTriggerOpen, ...props
-}: ZeroBugsReportSheetProps) {
+}: BuglessReportSheetProps) {
   const presentation = useReportTrigger(trigger, visible, props.client, onTriggerOpen, props.onDismiss);
   const [reduceMotion, setReduceMotion] = useState(false);
 
@@ -95,7 +95,7 @@ type Stage = 'selector' | 'form' | 'success';
 
 function ReportFlow({
   client, appName, onDismiss, initialReport, onSubmitted, locale, accentColor, reduceMotion, preference, setTriggerEnabled,
-}: Omit<ZeroBugsReportSheetProps, 'visible' | 'trigger' | 'onTriggerOpen'> & {
+}: Omit<BuglessReportSheetProps, 'visible' | 'trigger' | 'onTriggerOpen'> & {
   reduceMotion: boolean;
   preference: ReturnType<typeof useReportTrigger>['preference'];
   setTriggerEnabled: (enabled: boolean) => void;

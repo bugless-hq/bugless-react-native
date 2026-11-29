@@ -1,12 +1,12 @@
-export {createZeroBugsClient, ReportSubmissionError} from './submission';
+export {createBuglessClient, ReportSubmissionError} from './submission';
 export type {
   FeedbackFile,
   FeedbackReceipt,
   FeedbackReport,
   FeedbackType,
   ReportSubmissionErrorCode,
-  ZeroBugsClient,
+  BuglessClient,
 } from './submission';
-export {ZeroBugsReportSheet} from './ZeroBugsReportSheet';
-export type {ZeroBugsReportSheetProps} from './ZeroBugsReportSheet';
+export {BuglessReportSheet} from './BuglessReportSheet';
+export type {BuglessReportSheetProps} from './BuglessReportSheet';
 export {FeedbackTrigger} from './report-triggers';

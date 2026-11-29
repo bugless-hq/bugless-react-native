@@ -1,4 +1,4 @@
-package app.zerobugs.reactnative;
+package app.bugless.reactnative;
 
 import android.app.Activity;
 import android.content.Context;
@@ -25,7 +25,7 @@ import com.facebook.react.modules.core.DeviceEventManagerModule;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public final class ZeroBugsTriggerModule extends ReactContextBaseJavaModule
+public final class BuglessTriggerModule extends ReactContextBaseJavaModule
     implements LifecycleEventListener, SensorEventListener {
     private static final String SHAKE = "shake";
     private static final String SCREENSHOT = "screenshot";
@@ -44,9 +44,10 @@ public final class ZeroBugsTriggerModule extends ReactContextBaseJavaModule
     private Activity screenshotActivity;
     private Runnable unregisterScreenshot;
 
-    ZeroBugsTriggerModule(ReactApplicationContext context) {
+    BuglessTriggerModule(ReactApplicationContext context) {
         super(context);
         this.context = context;
+        // Keep the v0.1.0 store so upgrades retain each mode’s preference.
         preferences = context.getSharedPreferences("ZeroBugs.reportTriggers", Context.MODE_PRIVATE);
         sensors = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
         accelerometer = sensors == null ? null : sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
@@ -55,7 +56,7 @@ public final class ZeroBugsTriggerModule extends ReactContextBaseJavaModule
 
     @Override
     public String getName() {
-        return "ZeroBugsTriggers";
+        return "BuglessTriggers";
     }
 
     private boolean supportsMode(String mode) {
@@ -225,7 +226,7 @@ public final class ZeroBugsTriggerModule extends ReactContextBaseJavaModule
             event.putString("mode", mode);
             event.putString("subscription", entry.getKey());
             context.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
-                .emit("ZeroBugsTrigger", event);
+                .emit("BuglessTrigger", event);
         }
     }
 

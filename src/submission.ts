@@ -93,13 +93,13 @@ export class ReportSubmissionError extends Error {
 }
 
 /** A feedback client configured for a single Bugless project. */
-export interface ZeroBugsClient {
+export interface BuglessClient {
   /** Sends feedback once and returns its receipt. Rejects with a ReportSubmissionError on failure. */
   submitReport(report: FeedbackReport): Promise<FeedbackReceipt>;
 }
 
 /** Creates a feedback client using the project's SDK token. */
-export function createZeroBugsClient(sdkToken: string): ZeroBugsClient {
+export function createBuglessClient(sdkToken: string): BuglessClient {
   const token = typeof sdkToken === 'string' ? sdkToken.trim() : '';
   if (!/^[\x21-\x7e]+$/.test(token)) {
     throw new ReportSubmissionError('invalid_configuration', 'A valid Bugless SDK token is required.');

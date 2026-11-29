@@ -1,4 +1,4 @@
-package app.zerobugs.reactnative;
+package app.bugless.reactnative;
 
 import com.facebook.react.ReactPackage;
 import com.facebook.react.bridge.NativeModule;
@@ -8,10 +8,10 @@ import com.facebook.react.uimanager.ViewManager;
 import java.util.Collections;
 import java.util.List;
 
-public final class ZeroBugsTriggerPackage implements ReactPackage {
+public final class BuglessTriggerPackage implements ReactPackage {
     @Override
     public List<NativeModule> createNativeModules(ReactApplicationContext context) {
-        return Collections.singletonList(new ZeroBugsTriggerModule(context));
+        return Collections.singletonList(new BuglessTriggerModule(context));
     }
 
     @Override

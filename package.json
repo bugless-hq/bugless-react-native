@@ -1,6 +1,6 @@
 {
-  "name": "@zerobugs/react-native",
-  "version": "0.1.0",
+  "name": "@bugless/react-native",
+  "version": "0.2.0",
   "description": "Submit user feedback to Bugless from iOS and Android React Native apps",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -8,7 +8,7 @@
     "dist",
     "ios",
     "android",
-    "ZeroBugsReactNative.podspec",
+    "BuglessReactNative.podspec",
     "react-native.config.js"
   ],
   "scripts": {
@@ -30,13 +30,13 @@
     "typescript": "5.9.3"
   },
   "license": "MIT",
-  "homepage": "https://github.com/bugless-hq/0bugs-react-native",
+  "homepage": "https://github.com/bugless-hq/bugless-react-native",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bugless-hq/0bugs-react-native.git"
+    "url": "git+https://github.com/bugless-hq/bugless-react-native.git"
   },
   "bugs": {
-    "url": "https://github.com/bugless-hq/0bugs-react-native/issues"
+    "url": "https://github.com/bugless-hq/bugless-react-native/issues"
   },
   "publishConfig": {
     "access": "public",

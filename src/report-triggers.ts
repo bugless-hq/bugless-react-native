@@ -44,7 +44,7 @@ export function useReportTrigger(
   const activePreference = useRef<TriggerPreference | undefined>(undefined);
   const writeVersion = useRef(0);
   const configured = onOpen && (mode === FeedbackTrigger.Shake || mode === FeedbackTrigger.Screenshot);
-  const adapter = configured ? NativeModules?.ZeroBugsTriggers as TriggerModule | undefined : undefined;
+  const adapter = configured ? NativeModules?.BuglessTriggers as TriggerModule | undefined : undefined;
   const automatic = adapter && configured ? mode : undefined;
 
   useLayoutEffect(() => {
@@ -96,7 +96,7 @@ export function useReportTrigger(
     const subscriptionId = String(++nextSubscription);
     let active = true;
     const emitter = new NativeEventEmitter(adapter);
-    const subscription = emitter.addListener('ZeroBugsTrigger', (event: TriggerEvent) => {
+    const subscription = emitter.addListener('BuglessTrigger', (event: TriggerEvent) => {
       const current = latest.current;
       if (!active || event.subscription !== subscriptionId || event.mode !== automatic ||
           current.mode !== automatic || !current.onOpen || current.visible || presentationOwner ||

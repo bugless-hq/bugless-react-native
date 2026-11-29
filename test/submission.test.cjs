@@ -5,7 +5,7 @@ const Platform = {OS: 'ios'};
 mock.module('react-native', {exports: {Platform, StyleSheet: {create: styles => styles, hairlineWidth: 1}}});
 mock.module('react-native-safe-area-context', {exports: {}});
 
-const {createZeroBugsClient, ReportSubmissionError} = require('../dist');
+const {createBuglessClient, ReportSubmissionError} = require('../dist');
 const nativeFormData = globalThis.FormData;
 const token = 'fixture-project-token';
 
@@ -28,7 +28,7 @@ afterEach(() => {
 test('uses the project SDK token and multipart fields for iOS and Android', async context => {
   const response = {reportId: '9007199254740993', message: 'Synthetic success'};
   const fetch = context.mock.method(globalThis, 'fetch', async () => Response.json(response, {status: 201}));
-  const client = createZeroBugsClient(` ${token} `);
+  const client = createBuglessClient(` ${token} `);
   const screenshot = {uri: 'file:///tmp/feedback.png', name: 'feedback.png', type: 'image/png'};
   const attachment = {uri: 'file:///tmp/notes.json', name: 'notes.json', type: 'application/json'};
 
@@ -86,7 +86,7 @@ test('validates a real multipart body with automatic framing for anonymous feedb
   });
 
   assert.deepEqual(
-    await createZeroBugsClient(token).submitReport({description: 'Synthetic feedback', email: '  '}),
+    await createBuglessClient(token).submitReport({description: 'Synthetic feedback', email: '  '}),
     {reportId: '42'},
   );
 });
@@ -94,10 +94,10 @@ test('validates a real multipart body with automatic framing for anonymous feedb
 test('rejects invalid configuration and report fields before sending', async context => {
   const fetch = context.mock.method(globalThis, 'fetch');
   for (const invalid of ['', '  ', 'line\nbreak', 'contains spaces']) {
-    assert.throws(() => createZeroBugsClient(invalid), {code: 'invalid_configuration'});
+    assert.throws(() => createBuglessClient(invalid), {code: 'invalid_configuration'});
   }
 
-  const client = createZeroBugsClient(token);
+  const client = createBuglessClient(token);
   for (const report of [
     null,
     {description: '   '},
@@ -116,7 +116,7 @@ test('rejects invalid configuration and report fields before sending', async con
 
 test('rejects excessive or incompatible file parts before sending', async context => {
   const fetch = context.mock.method(globalThis, 'fetch');
-  const client = createZeroBugsClient(token);
+  const client = createBuglessClient(token);
   const description = 'Synthetic feedback';
   const image = {uri: 'file:///tmp/fixture.png', name: 'fixture.png', type: 'image/png', sizeBytes: 100};
   const attachment = {uri: 'file:///tmp/notes.txt', name: 'notes.txt', type: 'text/plain', sizeBytes: 100};
@@ -158,7 +158,7 @@ test('maps known errors and HTTP fallbacks without exposing server messages', as
       : Response.json({code, error: 'synthetic server details'}, {status});
   });
 
-  const client = createZeroBugsClient(token);
+  const client = createBuglessClient(token);
   while (cases.length > 0) {
     const [status, , code] = cases[0];
     await assert.rejects(client.submitReport({description: 'Synthetic feedback'}), error => {
@@ -175,7 +175,7 @@ test('reports indeterminate delivery for a malformed receipt or network failure'
   const fetch = context.mock.method(globalThis, 'fetch', async () =>
     Response.json({reportId: 42}, {status: 201}),
   );
-  const client = createZeroBugsClient(token);
+  const client = createBuglessClient(token);
   const report = {description: 'Synthetic feedback'};
 
   await assert.rejects(client.submitReport(report), {code: 'invalid_response', status: 201});
@@ -195,7 +195,7 @@ test('aborts a slow request and reports a timeout without issuing a retry', asyn
       signal.addEventListener('abort', () => reject(new Error('aborted')), {once: true});
     }),
   );
-  const pending = createZeroBugsClient(token).submitReport({description: 'Synthetic feedback'});
+  const pending = createBuglessClient(token).submitReport({description: 'Synthetic feedback'});
   context.mock.timers.tick(60_000);
 
   await assert.rejects(pending, {code: 'timeout'});

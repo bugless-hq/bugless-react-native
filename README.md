@@ -7,7 +7,7 @@ Submit feedback on bare React Native for iOS and Android using the Bugless repor
 Install the versioned release tarball from your bare React Native app:
 
 ```sh
-npm install https://github.com/bugless-hq/0bugs-react-native/releases/download/v0.1.0/zerobugs-react-native-0.1.0.tgz
+npm install https://github.com/bugless-hq/bugless-react-native/releases/download/v0.2.0/bugless-react-native-0.2.0.tgz
 ```
 
 The package requires React Native 0.83 or later, React 19, and
@@ -28,18 +28,34 @@ npm test
 npm pack
 ```
 
+## Upgrade from v0.1.0
+
+Remove the previous package from your app with `npm uninstall @zerobugs/react-native`,
+then install the v0.2.0 tarball above. Update imports to `@bugless/react-native`.
+
+| v0.1.0 export | v0.2.0 export |
+| --- | --- |
+| `createZeroBugsClient` | `createBuglessClient` |
+| `ZeroBugsClient` | `BuglessClient` |
+| `ZeroBugsReportSheet` | `BuglessReportSheet` |
+| `ZeroBugsReportSheetProps` | `BuglessReportSheetProps` |
+
+Run CocoaPods install again and rebuild each host app to autolink the renamed
+native adapter. Keep your existing project SDK token. Each trigger's saved
+preference carries forward for the same installed app.
+
 ## Send feedback
 
 Create a client with the project's **SDK token** from the Bugless dashboard. Call `submitReport` from the user's Send action and keep their form open if it fails.
 
 ```ts
-import {createZeroBugsClient, ReportSubmissionError} from '@zerobugs/react-native';
+import {createBuglessClient, ReportSubmissionError} from '@bugless/react-native';
 
-const zeroBugs = createZeroBugsClient(projectSdkToken);
+const bugless = createBuglessClient(projectSdkToken);
 
 async function onSendFeedback(description: string, email?: string) {
   try {
-    const receipt = await zeroBugs.submitReport({
+    const receipt = await bugless.submitReport({
       description,
       email,
       type: 'suggestion',
@@ -66,7 +82,7 @@ The client uses React Native's native fetch implementation. The fixed ingestion 
 
 ## Present the feedback sheet
 
-The exported `ZeroBugsReportSheet` presents the category selector, report
+The exported `BuglessReportSheet` presents the category selector, report
 form, and acknowledgment. Install `react-native-safe-area-context` 5.x in the
 host app if it does not already have it and reinstall iOS pods before
 building. Keep the client instance stable while the sheet is open. Switching
@@ -74,18 +90,18 @@ clients closes the current presentation so its draft and files stay scoped to
 the original project.
 
 ```tsx
-import {ZeroBugsReportSheet, createZeroBugsClient} from '@zerobugs/react-native';
+import {BuglessReportSheet, createBuglessClient} from '@bugless/react-native';
 import {useState} from 'react';
 import {Button} from 'react-native';
 
-const feedback = createZeroBugsClient(projectSdkToken);
+const feedback = createBuglessClient(projectSdkToken);
 
 export function FeedbackButton() {
   const [visible, setVisible] = useState(false);
   return (
     <>
       <Button title="Send feedback" onPress={() => setVisible(true)} />
-      <ZeroBugsReportSheet
+      <BuglessReportSheet
         appName="Your App"
         client={feedback}
         onDismiss={() => setVisible(false)}
@@ -118,9 +134,9 @@ SDK keeps the per-mode on/off preference in app-local storage. The selector
 displays one localized switch for the active, supported automatic mode.
 
 ```tsx
-import {FeedbackTrigger, ZeroBugsReportSheet} from '@zerobugs/react-native';
+import {FeedbackTrigger, BuglessReportSheet} from '@bugless/react-native';
 
-<ZeroBugsReportSheet
+<BuglessReportSheet
   appName="Your App"
   client={feedback}
   visible={visible}
