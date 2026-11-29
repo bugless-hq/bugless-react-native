@@ -1,0 +1,45 @@
+{
+  "name": "@zerobugs/react-native",
+  "version": "0.1.0",
+  "description": "Submit user feedback to ZeroBugs from iOS and Android React Native apps",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "ios",
+    "android",
+    "ZeroBugsReactNative.podspec",
+    "react-native.config.js"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --experimental-test-module-mocks --test",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0 <20",
+    "react-native": ">=0.83.0 <1",
+    "react-native-safe-area-context": ">=5.0.0 <6"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "react": "19.2.0",
+    "react-native": "0.83.1",
+    "react-native-safe-area-context": "5.11.1",
+    "react-test-renderer": "19.2.0",
+    "typescript": "5.9.3"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/bugless-hq/0bugs-react-native",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bugless-hq/0bugs-react-native.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bugless-hq/0bugs-react-native/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

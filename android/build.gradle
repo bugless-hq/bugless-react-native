@@ -1,0 +1,14 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'app.zerobugs.reactnative'
+    compileSdk rootProject.ext.has('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 36
+
+    defaultConfig {
+        minSdk 24
+    }
+}
+
+dependencies {
+    implementation 'com.facebook.react:react-android'
+}
