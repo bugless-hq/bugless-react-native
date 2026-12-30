@@ -1,4 +1,4 @@
-import {Platform} from 'react-native';
+import {NativeModules, Platform} from 'react-native';
 import {isLocalFeedbackFileURI, isValidReportEmail, maxDescriptionLength, maxFileBytes} from './validation';
 
 const ingestionURL = 'https://zerobugs-api-production.up.railway.app/api/reports';
@@ -94,8 +94,23 @@ export class ReportSubmissionError extends Error {
 
 /** A feedback client configured for a single Bugless project. */
 export interface BuglessClient {
-  /** Sends feedback once and returns its receipt. Rejects with a ReportSubmissionError on failure. */
-  submitReport(report: FeedbackReport): Promise<FeedbackReceipt>;
+  /** Sends once. Reuse a lowercase submission UUID only for unchanged retries within seven days.
+   * Rejects with ReportSubmissionError if delivery cannot be confirmed. */
+  submitReport(report: FeedbackReport, submissionKey?: string): Promise<FeedbackReceipt>;
+}
+
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+
+/** Creates a submission UUID using the host's Web Crypto or the linked native module. */
+export async function newSubmissionKey(): Promise<string> {
+  try {
+    const host = globalThis as {crypto?: {randomUUID?: () => string}};
+    const key = host.crypto?.randomUUID?.() ?? await NativeModules?.BuglessTriggers?.newSubmissionKey();
+    if (typeof key === 'string' && uuid.test(key)) return key;
+  } catch {
+    // Avoid passing a native bridge exception to the reporting UI.
+  }
+  throw new ReportSubmissionError('invalid_configuration', 'Rebuild the app with the Bugless native module.');
 }
 
 /** Creates a feedback client using the project's SDK token. */
@@ -106,7 +121,7 @@ export function createBuglessClient(sdkToken: string): BuglessClient {
   }
 
   return {
-    async submitReport(report) {
+    async submitReport(report, submissionKey) {
       let body: FormData;
       try {
         body = buildReportForm(report);
@@ -114,12 +129,16 @@ export function createBuglessClient(sdkToken: string): BuglessClient {
         if (error instanceof ReportSubmissionError) throw error;
         throw new ReportSubmissionError('invalid_request', serverMessages.invalid_request);
       }
+      const key = submissionKey ?? await newSubmissionKey();
+      if (typeof key !== 'string' || !uuid.test(key)) {
+        throw new ReportSubmissionError('invalid_request', 'Use a valid submission key.');
+      }
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), requestTimeoutMs);
       try {
         const response = await fetch(ingestionURL, {
           method: 'POST',
-          headers: {'X-ZeroBugs-Project-Key': token, Accept: 'application/json'},
+          headers: {'X-ZeroBugs-Project-Key': token, 'Idempotency-Key': key, Accept: 'application/json'},
           credentials: 'omit',
           body,
           signal: controller.signal,
@@ -135,7 +154,8 @@ export function createBuglessClient(sdkToken: string): BuglessClient {
           throw serverError(response.status, payload?.code);
         }
         const reportId = payload?.reportId;
-        if (typeof reportId !== 'string' || !/^[1-9]\d*$/.test(reportId)) {
+        if (response.status !== 201 || typeof reportId !== 'string' || !/^[1-9][0-9]{0,18}$/.test(reportId)
+          || (reportId.length === 19 && reportId > '9223372036854775807')) {
           throw new ReportSubmissionError(
             'invalid_response',
             'Bugless returned an unexpected reply. The feedback may have been received.',

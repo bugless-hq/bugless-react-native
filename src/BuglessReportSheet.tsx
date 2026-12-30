@@ -24,7 +24,7 @@ import {
 import {SafeAreaProvider, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {reportCopy} from './report-copy';
 import {FeedbackTrigger, useReportTrigger} from './report-triggers';
-import {ReportSubmissionError} from './submission';
+import {newSubmissionKey, ReportSubmissionError} from './submission';
 import type {FeedbackReceipt, FeedbackReport, FeedbackType, BuglessClient} from './submission';
 import {isLocalFeedbackFileURI, isValidReportEmail, maxDescriptionLength, maxEmailLength, maxFileBytes} from './validation';
 
@@ -107,7 +107,13 @@ function ReportFlow({
   const floating = ios && Number.parseInt(String(Platform.Version), 10) >= 26;
   const {strings, rtl} = reportCopy(locale ?? Intl.DateTimeFormat().resolvedOptions().locale);
   const [openingClient] = useState(() => client);
-  const [initial] = useState(initialReport);
+  const [initial] = useState(() => initialReport && ({
+    ...initialReport,
+    ...(initialReport.userAttributes && {userAttributes: {...initialReport.userAttributes}}),
+    ...(initialReport.screenshots && {screenshots: initialReport.screenshots.map(file => ({...file}))}),
+    ...(initialReport.attachments && {attachments: initialReport.attachments.map(file => ({...file}))}),
+  }));
+  const pending = useRef<{key: string; started: number} | null>(null);
   const [stage, setStage] = useState<Stage>('selector');
   const [type, setType] = useState<FeedbackType>('bug');
   const [email, setEmail] = useState(() => initial?.email?.slice(0, maxEmailLength) ?? '');
@@ -186,7 +192,15 @@ function ReportFlow({
     setWorking(true);
     let receipt: FeedbackReceipt;
     try {
-      receipt = await openingClient.submitReport({...initial, type, description, email});
+      if (!pending.current) {
+        const key = await newSubmissionKey();
+        if (!active.current) return;
+        pending.current = {key, started: Date.now()};
+      }
+      if (Date.now() - pending.current.started >= 7 * 24 * 60 * 60 * 1000) {
+        throw new ReportSubmissionError('request_rejected', 'The retry window closed. Check for the original report before sending another.');
+      }
+      receipt = await openingClient.submitReport({...initial, type, description, email}, pending.current.key);
     } catch (error) {
       if (!active.current) return;
       inFlight.current = false;
@@ -331,7 +345,7 @@ function ReportFlow({
                   editable={!working}
                   keyboardType="email-address"
                   maxLength={maxEmailLength}
-                  onChangeText={setEmail}
+                  onChangeText={value => { pending.current = null; setEmail(value); }}
                   placeholder={strings.emailHint}
                   placeholderTextColor={placeholder}
                   selectionColor={accent}
@@ -350,7 +364,7 @@ function ReportFlow({
                   editable={!working}
                   maxLength={maxDescriptionLength}
                   multiline
-                  onChangeText={setDescription}
+                  onChangeText={value => { pending.current = null; setDescription(value); }}
                   placeholder={strings[`${type}Hint`]}
                   placeholderTextColor={placeholder}
                   selectionColor={accent}

@@ -122,6 +122,7 @@ test('retries a retained draft and screenshot after a loopback 403 and dismisses
   });
 
   const requests = [];
+  const keys = [];
   const server = createServer(async (incoming, outgoing) => {
     try {
       const request = new Request('http://127.0.0.1/api/reports', {
@@ -129,6 +130,7 @@ test('retries a retained draft and screenshot after a loopback 403 and dismisses
       });
       const form = await request.formData();
       const screenshot = form.get('screenshots');
+      keys.push(incoming.headers['idempotency-key']);
       requests.push({
         category: form.get('report_type'),
         description: form.get('description'),
@@ -184,6 +186,8 @@ test('retries a retained draft and screenshot after a loopback 403 and dismisses
 
   await act(async () => propsFor('report-send').onPress());
   assert.deepEqual(receipt, {reportId: '42'});
+  assert.match(keys[0], /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+  assert.equal(keys[0], keys[1]);
   assert.deepEqual(requests, Array(2).fill({
     category: 'question', description, email, keyMatches: true,
     filename: 'synthetic.png', mimeType: 'image/png', screenshotBytes: image,
@@ -315,4 +319,44 @@ test('two automatic presenters share one presentation slot', async context => {
   assert.equal(fixture.root.findAllByType('Modal').length, 1);
   await act(async () => fixture.unmount());
   assert.equal(nativeSessions.size, 0);
+});
+
+test('edits start a new request, retries preserve context, and the native bridge can generate keys', async context => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const originalCrypto = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+  const generate = context.mock.fn(async () => require('node:crypto').randomUUID());
+  nativeTriggers.newSubmissionKey = generate;
+  Object.defineProperty(globalThis, 'crypto', {value: undefined, configurable: true});
+  let fixture;
+  context.after(async () => {
+    Object.defineProperty(globalThis, 'crypto', originalCrypto);
+    delete nativeTriggers.newSubmissionKey;
+    await act(async () => fixture?.unmount());
+    delete globalThis.IS_REACT_ACT_ENVIRONMENT;
+  });
+  const keys = [];
+  const metadata = [];
+  const client = {submitReport: async (report, key) => {
+    keys.push(key);
+    metadata.push(report.userAttributes.screen);
+    throw new Error('No receipt');
+  }};
+  const userAttributes = {screen: 'original'};
+  await act(async () => {
+    fixture = create(createElement(BuglessReportSheet, {
+      client, appName: 'Fixture', visible: true, locale: 'en', onDismiss() {},
+      initialReport: {description: 'Unconfirmed', userAttributes},
+    }));
+  });
+  const props = testID => fixture.root.findByProps({testID}).props;
+  await act(async () => props('report-type-question').onPress());
+  await act(async () => props('report-send').onPress());
+  userAttributes.screen = 'changed';
+  await act(async () => props('report-send').onPress());
+  await act(async () => props('report-description').onChangeText('Edited'));
+  await act(async () => props('report-send').onPress());
+  assert.equal(generate.mock.callCount(), 2);
+  assert.equal(keys[0], keys[1]);
+  assert.notEqual(keys[1], keys[2]);
+  assert.deepEqual(metadata, ['original', 'original', 'original']);
 });
