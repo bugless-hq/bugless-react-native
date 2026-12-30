@@ -1,4 +1,4 @@
-export {createBuglessClient, ReportSubmissionError} from './submission';
+export {createBuglessClient, newSubmissionKey, ReportSubmissionError} from './submission';
 export type {
   FeedbackFile,
   FeedbackReceipt,

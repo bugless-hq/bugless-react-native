@@ -106,6 +106,13 @@ RCT_EXPORT_MODULE(BuglessTriggers)
 #endif
 }
 
+/// Supplies a per-upload UUID when the JavaScript host lacks Web Crypto.
+RCT_EXPORT_METHOD(newSubmissionKey:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject)
+{
+  resolve(NSUUID.UUID.UUIDString.lowercaseString);
+}
+
 RCT_EXPORT_METHOD(getPreference:(NSString *)mode
                   resolve:(RCTPromiseResolveBlock)resolve
                   reject:(__unused RCTPromiseRejectBlock)reject)

@@ -52,7 +52,9 @@ test('uses the project SDK token and multipart fields for iOS and Android', asyn
     assert.equal(url, 'https://zerobugs-api-production.up.railway.app/api/reports');
     assert.equal(request.method, 'POST');
     assert.equal(request.credentials, 'omit');
+    assert.match(request.headers['Idempotency-Key'], /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
     assert.deepEqual(request.headers, {
+      'Idempotency-Key': request.headers['Idempotency-Key'],
       'X-ZeroBugs-Project-Key': token,
       Accept: 'application/json',
     });
@@ -190,14 +192,31 @@ test('reports indeterminate delivery for a malformed receipt or network failure'
 
 test('aborts a slow request and reports a timeout without issuing a retry', async context => {
   context.mock.timers.enable({apis: ['setTimeout']});
+  const started = Promise.withResolvers();
   const fetch = context.mock.method(globalThis, 'fetch', async (_url, {signal}) =>
     new Promise((_resolve, reject) => {
+      started.resolve();
       signal.addEventListener('abort', () => reject(new Error('aborted')), {once: true});
     }),
   );
   const pending = createBuglessClient(token).submitReport({description: 'Synthetic feedback'});
+  await started.promise;
   context.mock.timers.tick(60_000);
 
   await assert.rejects(pending, {code: 'timeout'});
   assert.equal(fetch.mock.callCount(), 1);
+});
+
+test('rejects out-of-range receipts and invalid keys, and accepts the maximum string ID', async context => {
+  const client = createBuglessClient(token);
+  const report = {description: 'Example feedback'};
+  let reportId = '9223372036854775808';
+  const send = context.mock.method(globalThis, 'fetch', async () => Response.json({reportId}, {status: 201}));
+  await assert.rejects(client.submitReport(report, 'invalid'), {code: 'invalid_request'});
+  assert.equal(send.mock.callCount(), 0);
+  const key = crypto.randomUUID();
+  await assert.rejects(client.submitReport(report, key), {code: 'invalid_response'});
+  reportId = '9223372036854775807';
+  assert.deepEqual(await client.submitReport(report, key), {reportId});
+  assert.deepEqual(send.mock.calls.map(call => call.arguments[1].headers['Idempotency-Key']), [key, key]);
 });

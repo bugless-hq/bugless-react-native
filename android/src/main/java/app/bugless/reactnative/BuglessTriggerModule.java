@@ -24,6 +24,7 @@ import com.facebook.react.modules.core.DeviceEventManagerModule;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public final class BuglessTriggerModule extends ReactContextBaseJavaModule
     implements LifecycleEventListener, SensorEventListener {
@@ -64,6 +65,12 @@ public final class BuglessTriggerModule extends ReactContextBaseJavaModule
             (SCREENSHOT.equals(mode) && Build.VERSION.SDK_INT >= 34 &&
                 context.checkSelfPermission("android.permission.DETECT_SCREEN_CAPTURE") ==
                     PackageManager.PERMISSION_GRANTED);
+    }
+
+    /** Supplies a per-upload UUID when the JavaScript host lacks Web Crypto. */
+    @ReactMethod
+    public void newSubmissionKey(Promise promise) {
+        promise.resolve(UUID.randomUUID().toString());
     }
 
     @ReactMethod

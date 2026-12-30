@@ -9,6 +9,10 @@
 
 Submit feedback on bare React Native for iOS and Android using the Bugless report sheet or a host-designed form. The transport uses React Native's native networking. The sheet uses react-native-safe-area-context to respect device insets.
 
+> The stricter receipt checks and retry keys described here are in the
+> development branch. The installation instructions still pin v0.2.0, which
+> predates these changes.
+
 ## Install
 
 Install the versioned release tarball from your bare React Native app:
@@ -86,6 +90,20 @@ You can include files already selected and approved by the user. Use a readable 
 See the [bare React Native example](example/README.md) for a feedback form and a synthetic loopback ingestion server. Expo Go and Expo development builds are outside the verified setup.
 
 The client uses React Native's native fetch implementation. The fixed ingestion endpoint must accept submissions directly because that transport can follow HTTP redirects.
+
+### Manual retries
+
+The sheet keeps a submission UUID until confirmation, editing or dismissal.
+An unchanged retry sends the same fields and file references. Keep local
+files readable and unchanged while the sheet is open. React Native reads
+the URIs at upload time. The server checks the file content on each request.
+
+For a custom form, call `await newSubmissionKey()` once and pass its result as
+the second argument to `client.submitReport(report, key)` on each manual attempt.
+Keep the same project and payload. Start a new key for edits or a separate
+submission. After seven days, check for the original before starting another.
+The SDK never retries automatically. Rebuild both native apps after this update
+so hosts without Web Crypto can use the linked UUID generator.
 
 ## Present the feedback sheet
 
